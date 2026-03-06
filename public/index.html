@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Token Waster</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #1c1c1e;
+      --surface2: #2c2c2e;
+      --surface3: #3a3a3c;
+      --text: #f5f5f7;
+      --text2: #a1a1a6;
+      --text3: #636366;
+      --accent: #0a84ff;
+      --accent2: #5e5ce6;
+      --red: #ff453a;
+      --orange: #ff9f0a;
+      --green: #30d158;
+      --pink: #ff375f;
+      --teal: #64d2ff;
+      --yellow: #ffd60a;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ── */
+    .header {
+      padding: 48px 48px 0;
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .header h1 {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--accent), var(--pink), var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header p { color: var(--text2); font-size: 17px; margin-top: 4px; }
+    .header-right { text-align: right; }
+    .header-right .big-cost {
+      font-size: 38px;
+      font-weight: 700;
+      color: var(--green);
+      letter-spacing: -0.02em;
+    }
+    .header-right .big-cost-label {
+      font-size: 13px;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Stats Bar ── */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      padding: 28px 48px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      border: 1px solid rgba(255,255,255,0.06);
+      transition: transform 0.15s;
+    }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-card .label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .stat-card .value {
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-card .sub {
+      font-size: 12px;
+      color: var(--text3);
+      margin-top: 2px;
+    }
+
+    /* ── Energy Banner ── */
+    .energy-banner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 48px 20px;
+    }
+    .energy-inner {
+      background: linear-gradient(135deg, rgba(255,159,10,0.08), rgba(255,55,95,0.08));
+      border: 1px solid rgba(255,159,10,0.15);
+      border-radius: var(--radius);
+      padding: 22px 28px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      overflow-x: auto;
+    }
+    .energy-icon {
+      font-size: 36px;
+      flex-shrink: 0;
+    }
+    .energy-stat {
+      flex-shrink: 0;
+    }
+    .energy-stat .e-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--orange);
+    }
+    .energy-stat .e-label {
+      font-size: 12px;
+      color: var(--text2);
+      margin-top: 2px;
+    }
+    .energy-divider {
+      width: 1px;
+      height: 40px;
+      background: rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+    .energy-comparison {
+      font-size: 14px;
+      color: var(--text2);
+      line-height: 1.6;
+      min-width: 0;
+    }
+    .energy-comparison strong { color: var(--orange); }
+
+    /* ── Main Layout ── */
+    .main {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      padding: 0 48px 48px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+
+    /* ── Setup Panel ── */
+    .setup-panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 28px;
+      border: 1px solid rgba(255,255,255,0.06);
+      height: fit-content;
+      position: sticky;
+      top: 20px;
+    }
+    .setup-panel h2 {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text2);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .form-group select,
+    .form-group input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group select:focus,
+    .form-group input:focus { border-color: var(--accent); }
+    .form-group select {
+      appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23a1a1a6'%3E%3Cpath d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+    .form-group input[type="password"] {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      letter-spacing: 0.08em;
+      font-size: 13px;
+    }
+    .instance-control {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .instance-control button {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .instance-control button:hover { background: var(--surface3); }
+    .instance-control span {
+      font-size: 24px;
+      font-weight: 600;
+      min-width: 30px;
+      text-align: center;
+    }
+    .btn-start {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+    }
+    .btn-start:hover { filter: brightness(1.1); transform: scale(1.01); }
+    .btn-start:disabled { opacity: 0.35; cursor: not-allowed; transform: none; filter: none; }
+
+    /* ── Sessions ── */
+    .sessions-area h2 { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+    .sessions-grid { display: flex; flex-direction: column; gap: 16px; }
+    .no-sessions {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 60px 40px;
+      text-align: center;
+      border: 1px dashed rgba(255,255,255,0.1);
+    }
+    .no-sessions p { color: var(--text2); font-size: 15px; }
+
+    /* ── Session Card ── */
+    .session-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid rgba(255,255,255,0.06);
+      overflow: hidden;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .session-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .session-header-left { display: flex; align-items: center; gap: 10px; }
+    .session-header-left h3 { font-size: 15px; font-weight: 600; }
+    .tag {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: var(--surface3);
+      color: var(--text2);
+      font-weight: 500;
+    }
+    .status-badge {
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .status-badge.running { background: rgba(48,209,88,0.15); color: var(--green); animation: pulse 2s infinite; }
+    .status-badge.stopped { background: rgba(255,69,58,0.15); color: var(--red); }
+    .status-badge.error { background: rgba(255,159,10,0.15); color: var(--orange); }
+    .status-badge.starting { background: rgba(10,132,255,0.15); color: var(--accent); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .session-stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.03);
+    }
+    .session-stat {
+      padding: 12px 16px;
+      background: var(--surface);
+    }
+    .session-stat .s-label {
+      font-size: 10px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .session-stat .s-value {
+      font-size: 18px;
+      font-weight: 700;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .session-stat .s-value.cost { color: var(--green); }
+    .session-stat .s-value.energy { color: var(--orange); }
+
+    .conversation-box {
+      padding: 14px 22px;
+      border-top: 1px solid rgba(255,255,255,0.03);
+    }
+    .conv-label {
+      font-size: 10px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .conversation-preview {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--text2);
+      line-height: 1.55;
+      max-height: 80px;
+      overflow-y: auto;
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      word-break: break-word;
+      scrollbar-width: thin;
+    }
+    .conversation-preview::-webkit-scrollbar { width: 4px; }
+    .conversation-preview::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+
+    .error-line {
+      padding: 8px 22px;
+      font-size: 11px;
+      color: var(--red);
+      background: rgba(255,69,58,0.05);
+      border-top: 1px solid rgba(255,69,58,0.08);
+      font-family: monospace;
+      word-break: break-all;
+    }
+    .session-actions {
+      padding: 12px 22px;
+      display: flex;
+      gap: 10px;
+      border-top: 1px solid rgba(255,255,255,0.03);
+    }
+    .btn-action {
+      padding: 7px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-stop { background: rgba(255,69,58,0.15); color: var(--red); }
+    .btn-stop:hover { background: rgba(255,69,58,0.25); }
+    .btn-delete { background: rgba(255,255,255,0.06); color: var(--text2); }
+    .btn-delete:hover { background: rgba(255,255,255,0.1); }
+
+    @media (max-width: 1100px) {
+      .stats-bar { grid-template-columns: repeat(3, 1fr); }
+      .session-stats { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .main { grid-template-columns: 1fr; }
+      .header, .stats-bar, .main, .energy-banner { padding-left: 20px; padding-right: 20px; }
+      .setup-panel { position: static; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+    /* ── Footer ── */
+    .footer {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 48px 40px;
+      text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+    .footer p {
+      font-size: 13px;
+      color: var(--text3);
+      line-height: 1.6;
+    }
+    .footer strong {
+      color: var(--text2);
+    }
+    .footer .meta-irony {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text3);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div>
+      <h1>AI Token Waster</h1>
+      <p>Burn through AI tokens with relentless, never-ending conversations</p>
+    </div>
+    <div class="header-right">
+      <div class="big-cost-label">Total Money Burned</div>
+      <div class="big-cost" id="bigCost">$0.00</div>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="label">Total Tokens</div>
+      <div class="value" style="color:var(--accent)" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Input Tokens</div>
+      <div class="value" style="color:var(--teal)" id="statInput">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Output Tokens</div>
+      <div class="value" style="color:var(--pink)" id="statOutput">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">API Calls</div>
+      <div class="value" style="color:var(--yellow)" id="statCalls">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Cost (USD)</div>
+      <div class="value" style="color:var(--green)" id="statCost">$0.00</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Active Wasters</div>
+      <div class="value" style="color:var(--orange)" id="statActive">0</div>
+    </div>
+  </div>
+
+  <div class="energy-banner">
+    <div class="energy-inner" id="energyBanner">
+      <div class="energy-icon">&#9889;</div>
+      <div class="energy-stat">
+        <div class="e-val" id="energyWh">0 Wh</div>
+        <div class="e-label">Energy Consumed</div>
+      </div>
+      <div class="energy-divider"></div>
+      <div class="energy-comparison" id="energyComparison">
+        Start wasting tokens to see energy comparisons...
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="setup-panel">
+      <h2>New Waster</h2>
+      <div class="form-group">
+        <label>Provider</label>
+        <select id="providerSelect"><option value="">Select a provider...</option></select>
+      </div>
+      <div class="form-group">
+        <label>Model</label>
+        <select id="modelSelect" disabled><option value="">Select provider first...</option></select>
+      </div>
+      <div class="form-group">
+        <label>API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="Paste your API key..." autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>Parallel Instances</label>
+        <div class="instance-control">
+          <button id="decBtn" type="button">-</button>
+          <span id="instanceCount">1</span>
+          <button id="incBtn" type="button">+</button>
+        </div>
+      </div>
+      <button class="btn-start" id="startBtn" disabled>Start Wasting</button>
+    </div>
+
+    <div class="sessions-area">
+      <h2>Active Wasters</h2>
+      <div class="sessions-grid" id="sessionsGrid">
+        <div class="no-sessions" id="noSessions">
+          <p>No active sessions.<br>Configure a provider and start wasting.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>Created by <strong>orestislef</strong> &mdash; ironically, this entire app was also built by AI, wasting tokens in the process.</p>
+    <p class="meta-irony">The AI that built this tool consumed approximately ~200K tokens and ~0.9 Wh of energy. Now it helps you waste even more.</p>
+  </div>
+
+<script>
+// ── State ──
+let providers = [];
+let sessionsMap = {};
+let instanceCount = 1;
+
+// ── Elements ──
+const providerSelect = document.getElementById('providerSelect');
+const modelSelect = document.getElementById('modelSelect');
+const apiKeyInput = document.getElementById('apiKeyInput');
+const startBtn = document.getElementById('startBtn');
+const sessionsGrid = document.getElementById('sessionsGrid');
+const noSessions = document.getElementById('noSessions');
+
+// ── Formatters ──
+function fmt(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+  return String(n);
+}
+function fmtCost(n) {
+  if (n >= 1000) return '$' + n.toFixed(0);
+  if (n >= 100) return '$' + n.toFixed(1);
+  if (n >= 1) return '$' + n.toFixed(2);
+  if (n >= 0.01) return '$' + n.toFixed(3);
+  return '$' + n.toFixed(4);
+}
+function fmtEnergy(wh) {
+  if (wh >= 1000000) return (wh / 1000000).toFixed(2) + ' MWh';
+  if (wh >= 1000) return (wh / 1000).toFixed(2) + ' kWh';
+  return wh.toFixed(2) + ' Wh';
+}
+function elapsed(start) {
+  if (!start) return '--';
+  const s = Math.floor((Date.now() - start) / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (h > 0) return h + 'h ' + m + 'm';
+  if (m > 0) return m + 'm ' + sec + 's';
+  return sec + 's';
+}
+
+// ── Energy comparison tiers ──
+function getEnergyComparison(wh) {
+  const comparisons = [];
+
+  // Phone charges (~12 Wh per full charge)
+  const phones = wh / 12;
+  if (phones >= 0.01) comparisons.push('<strong>' + phones.toFixed(1) + '</strong> smartphone charges');
+
+  // LED bulb hours (10W)
+  const ledHours = wh / 10;
+  if (ledHours >= 0.1) comparisons.push('Power an LED bulb for <strong>' + ledHours.toFixed(1) + ' hours</strong>');
+
+  // Laptop charges (~50 Wh)
+  const laptops = wh / 50;
+  if (laptops >= 1) comparisons.push('<strong>' + laptops.toFixed(1) + '</strong> laptop charges');
+
+  // EV km (~150 Wh per km)
+  const evKm = wh / 150;
+  if (evKm >= 0.1) comparisons.push('Drive a Tesla <strong>' + evKm.toFixed(1) + ' km</strong>');
+
+  // US household hours (~1200W average)
+  const householdHours = wh / 1200;
+  if (householdHours >= 0.01) comparisons.push('Power a US household for <strong>' + (householdHours * 60).toFixed(1) + ' minutes</strong>');
+
+  // Households for 1 hour
+  if (wh >= 1200) {
+    const households = wh / 1200;
+    comparisons.push('Power <strong>' + Math.floor(households) + ' homes</strong> for 1 hour');
+  }
+
+  // City power (50,000 people ~ 20MW = 20,000,000 Wh per hour)
+  if (wh >= 100000) {
+    const cityMinutes = (wh / 20000000) * 60;
+    comparisons.push('Power a city of 50,000 for <strong>' + cityMinutes.toFixed(2) + ' minutes</strong>');
+  }
+
+  // Boil water (~100 Wh per liter)
+  const liters = wh / 100;
+  if (liters >= 0.1 && liters < 100) comparisons.push('Boil <strong>' + liters.toFixed(1) + ' liters</strong> of water');
+
+  // Fridge hours (~150W)
+  const fridgeHours = wh / 150;
+  if (fridgeHours >= 1) comparisons.push('Run a fridge for <strong>' + fridgeHours.toFixed(1) + ' hours</strong>');
+
+  // Microwave minutes (~1000W)
+  const microwaveMins = (wh / 1000) * 60;
+  if (microwaveMins >= 0.5 && microwaveMins < 120) comparisons.push('Run a microwave for <strong>' + microwaveMins.toFixed(1) + ' minutes</strong>');
+
+  if (comparisons.length === 0) return 'Start wasting tokens to see energy comparisons...';
+
+  // Show 3 most relevant
+  return 'Equivalent to: ' + comparisons.slice(0, 4).join(' &bull; ');
+}
+
+// ── WebSocket ──
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const ws = new WebSocket(proto + '://' + location.host);
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'init') {
+      providers = msg.providers;
+      populateProviders();
+      msg.sessions.forEach(s => sessionsMap[s.id] = s);
+      renderAll(true);
+    } else if (msg.type === 'session_update') {
+      const isNew = !sessionsMap[msg.session.id];
+      const statusChanged = sessionsMap[msg.session.id] && sessionsMap[msg.session.id].status !== msg.session.status;
+      sessionsMap[msg.session.id] = msg.session;
+      renderAll(isNew || statusChanged);
+    } else if (msg.type === 'session_remove') {
+      delete sessionsMap[msg.id];
+      renderAll(true);
+    }
+  };
+  ws.onclose = () => setTimeout(connectWS, 2000);
+}
+connectWS();
+
+function renderAll(forceRebuild) {
+  renderSessions(forceRebuild);
+  updateGlobalStats();
+}
+
+// ── Providers ──
+function populateProviders() {
+  providerSelect.innerHTML = '<option value="">Select a provider...</option>';
+  providers.forEach(p => {
+    const o = document.createElement('option');
+    o.value = p.id; o.textContent = p.name;
+    providerSelect.appendChild(o);
+  });
+}
+
+providerSelect.addEventListener('change', () => {
+  const p = providers.find(x => x.id === providerSelect.value);
+  modelSelect.innerHTML = '';
+  if (p) {
+    modelSelect.disabled = false;
+    p.models.forEach(m => {
+      const o = document.createElement('option');
+      o.value = m; o.textContent = m;
+      modelSelect.appendChild(o);
+    });
+  } else {
+    modelSelect.disabled = true;
+    modelSelect.innerHTML = '<option>Select provider first...</option>';
+  }
+  checkReady();
+});
+apiKeyInput.addEventListener('input', checkReady);
+modelSelect.addEventListener('change', checkReady);
+
+function checkReady() {
+  startBtn.disabled = !(providerSelect.value && modelSelect.value && apiKeyInput.value.trim());
+}
+
+// Instance count
+document.getElementById('decBtn').addEventListener('click', () => {
+  if (instanceCount > 1) instanceCount--;
+  document.getElementById('instanceCount').textContent = instanceCount;
+});
+document.getElementById('incBtn').addEventListener('click', () => {
+  if (instanceCount < 5) instanceCount++;
+  document.getElementById('instanceCount').textContent = instanceCount;
+});
+
+// Start session
+startBtn.addEventListener('click', async () => {
+  startBtn.disabled = true;
+  try {
+    const res = await fetch('/api/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        provider: providerSelect.value,
+        model: modelSelect.value,
+        apiKey: apiKeyInput.value.trim(),
+        instances: instanceCount,
+      }),
+    });
+    if (!res.ok) {
+      const err = await res.json();
+      alert('Error: ' + (err.error || 'Unknown'));
+    }
+  } catch (e) {
+    alert('Failed: ' + e.message);
+  }
+  checkReady();
+});
+
+// ── Global Stats ──
+function updateGlobalStats() {
+  let tIn = 0, tOut = 0, tReqs = 0, tCost = 0, tEnergy = 0, active = 0;
+  Object.values(sessionsMap).forEach(s => {
+    tIn += s.totalInputTokens;
+    tOut += s.totalOutputTokens;
+    tReqs += s.totalRequests;
+    tCost += s.costUSD || 0;
+    tEnergy += s.energyWh || 0;
+    if (s.status === 'running') active++;
+  });
+  document.getElementById('statTotal').textContent = fmt(tIn + tOut);
+  document.getElementById('statInput').textContent = fmt(tIn);
+  document.getElementById('statOutput').textContent = fmt(tOut);
+  document.getElementById('statCalls').textContent = fmt(tReqs);
+  document.getElementById('statCost').textContent = fmtCost(tCost);
+  document.getElementById('statActive').textContent = active;
+  document.getElementById('bigCost').textContent = fmtCost(tCost);
+  document.getElementById('energyWh').textContent = fmtEnergy(tEnergy);
+  document.getElementById('energyComparison').innerHTML = getEnergyComparison(tEnergy);
+}
+
+// ── Render Sessions ──
+let renderedIds = ''; // track which session IDs are rendered to know when to rebuild
+
+function renderSessions(forceRebuild) {
+  const list = Object.values(sessionsMap);
+
+  if (list.length === 0) {
+    if (sessionsGrid.querySelector('.no-sessions')) return;
+    sessionsGrid.innerHTML = '';
+    sessionsGrid.appendChild(noSessions);
+    renderedIds = '';
+    return;
+  }
+
+  list.sort((a, b) => {
+    if (a.status === 'running' && b.status !== 'running') return -1;
+    if (b.status === 'running' && a.status !== 'running') return 1;
+    return b.id - a.id;
+  });
+
+  // Check if we need a full rebuild (session added/removed/reordered)
+  const currentIds = list.map(s => s.id + ':' + s.status).join(',');
+  const needsRebuild = forceRebuild || currentIds !== renderedIds;
+
+  if (needsRebuild) {
+    renderedIds = currentIds;
+    sessionsGrid.innerHTML = '';
+    list.forEach(s => {
+      const card = document.createElement('div');
+      card.className = 'session-card';
+      card.id = 'card-' + s.id;
+      card.innerHTML = buildCardHTML(s);
+      sessionsGrid.appendChild(card);
+    });
+    // Wire buttons
+    sessionsGrid.querySelectorAll('[data-stop]').forEach(b => {
+      b.addEventListener('click', () => fetch('/api/sessions/' + b.dataset.stop + '/stop', { method: 'POST' }));
+    });
+    sessionsGrid.querySelectorAll('[data-del]').forEach(b => {
+      b.addEventListener('click', () => fetch('/api/sessions/' + b.dataset.del, { method: 'DELETE' }));
+    });
+  } else {
+    // In-place update of dynamic values only (no DOM rebuild = no flash)
+    list.forEach(s => {
+      const card = document.getElementById('card-' + s.id);
+      if (!card) return;
+      const vals = card.querySelectorAll('.s-value');
+      if (vals[0]) vals[0].textContent = fmt(s.totalInputTokens + s.totalOutputTokens);
+      if (vals[1]) vals[1].textContent = fmt(s.totalRequests);
+      if (vals[2]) vals[2].textContent = fmtCost(s.costUSD || 0);
+      if (vals[3]) vals[3].textContent = fmtEnergy(s.energyWh || 0);
+      if (vals[4]) vals[4].textContent = elapsed(s.startTime);
+      const preview = card.querySelector('.conversation-preview');
+      if (preview) {
+        const newText = s.lastMessage ? esc(s.lastMessage) + '...' : 'Waiting for first response...';
+        if (preview.innerHTML !== newText) preview.innerHTML = newText;
+      }
+      // Update error line
+      const existingErr = card.querySelector('.error-line');
+      if (s.lastError && !existingErr) {
+        const errDiv = document.createElement('div');
+        errDiv.className = 'error-line';
+        errDiv.textContent = s.lastError.slice(0, 300);
+        const actions = card.querySelector('.session-actions');
+        if (actions) card.insertBefore(errDiv, actions);
+      } else if (existingErr && s.lastError) {
+        existingErr.textContent = s.lastError.slice(0, 300);
+      }
+    });
+  }
+}
+
+function buildCardHTML(s) {
+  return '<div class="session-header">' +
+    '<div class="session-header-left">' +
+      '<h3>' + esc(s.providerName) + '</h3>' +
+      '<span class="tag">' + esc(s.model) + '</span>' +
+      (s.instances > 1 ? '<span class="tag">' + s.instances + 'x</span>' : '') +
+    '</div>' +
+    '<span class="status-badge ' + s.status + '">' + s.status + '</span>' +
+  '</div>' +
+  '<div class="session-stats">' +
+    '<div class="session-stat"><div class="s-label">Tokens</div><div class="s-value">' + fmt(s.totalInputTokens + s.totalOutputTokens) + '</div></div>' +
+    '<div class="session-stat"><div class="s-label">Requests</div><div class="s-value">' + fmt(s.totalRequests) + '</div></div>' +
+    '<div class="session-stat"><div class="s-label">Cost</div><div class="s-value cost">' + fmtCost(s.costUSD || 0) + '</div></div>' +
+    '<div class="session-stat"><div class="s-label">Energy</div><div class="s-value energy">' + fmtEnergy(s.energyWh || 0) + '</div></div>' +
+    '<div class="session-stat"><div class="s-label">Uptime</div><div class="s-value">' + elapsed(s.startTime) + '</div></div>' +
+  '</div>' +
+  '<div class="conversation-box">' +
+    '<div class="conv-label">Latest AI Nonsense</div>' +
+    '<div class="conversation-preview">' + (s.lastMessage ? esc(s.lastMessage) + '...' : 'Waiting for first response...') + '</div>' +
+  '</div>' +
+  (s.lastError ? '<div class="error-line">' + esc(s.lastError.slice(0, 300)) + '</div>' : '') +
+  '<div class="session-actions">' +
+    (s.status === 'running' ? '<button class="btn-action btn-stop" data-stop="' + s.id + '">Stop</button>' : '') +
+    '<button class="btn-action btn-delete" data-del="' + s.id + '">Remove</button>' +
+  '</div>';
+}
+
+function esc(str) {
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+
+// Refresh uptime counters - only in-place updates, no rebuild
+setInterval(() => {
+  renderSessions(false);
+  updateGlobalStats();
+}, 1000);
+</script>
+</body>
+</html>
