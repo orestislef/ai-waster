@@ -31,7 +31,7 @@ A web application that deliberately wastes AI API tokens by sending verbose, ela
 ### Installation
 
 ```bash
-git clone https://github.com/lefkaditisHUB/ai-waster.git
+git clone https://github.com/orestislef/ai-waster.git
 cd ai-waster
 npm install
 ```
